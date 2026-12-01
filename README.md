@@ -1,11 +1,34 @@
 # swornmail (Rust)
 
-Rust crate for the [SwornMail protocol](https://github.com/swornmail/spec):
-cryptographic IPv6 prefix attestation for email senders.
+Independent Rust verifier for [SwornMail](https://github.com/swornmail/spec): checks that a connecting IPv6
+address belongs to a prefix one accountable domain attests. Verification only, no signing.
 
-Published as [`swornmail`](https://crates.io/crates/swornmail).
+[![CI](https://github.com/swornmail/swornmail/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/swornmail/swornmail/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/swornmail.svg)](https://crates.io/crates/swornmail) [![docs.rs](https://img.shields.io/docsrs/swornmail)](https://docs.rs/swornmail) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-## Status
+**Status:** experimental. The `-01` wire format is frozen; the Internet-Draft is not yet
+submitted to the IETF and is not a standard. There are no public deployments.
+
+[Internet-Draft](https://github.com/swornmail/spec/blob/main/draft-kafedzhy-swornmail-01.md) · [test vectors](https://github.com/swornmail/spec/blob/main/test-vectors/v1.json) · [threat model](https://github.com/swornmail/spec/blob/main/threat-model.md) · [docs](https://swornmail.dev) · [changelog](https://github.com/swornmail/swornmail/blob/main/CHANGELOG.md)
+
+```rust
+use swornmail::{verify, KeyRecord, Outcome, PolicyRecord};
+
+// Both DNS records are already fetched; `verify` does no I/O.
+let key = KeyRecord::parse(key_txt)?;
+let policy = PolicyRecord::parse(policy_txt)?;
+match verify(&token, &key.public_key, &policy, source, now) {
+    Ok(Outcome::Pass(v)) => println!("sworn=pass unit={}", v.observed_unit),
+    // t=y, never a pass
+    Ok(Outcome::ObserveOnly(_)) => println!("sworn=none policy.testing=y policy.wouldbe=pass"),
+    Err(reason) => println!("not verified: {reason:?}"), // attribute nothing to anyone
+}
+```
+
+Live DNS needs the staged API, which checks the policy before the key is fetched: see the
+[crate docs](https://docs.rs/swornmail). So does a receiver behind NAT64 or SIIT, which must pass its
+translation prefix to `parse_excluding` (see below).
+
+## What it covers
 
 `0.2`: token verification against the shared v1 vectors. Mode-2 tokens
 (tagged `COSE_Sign1` over a CBOR payload) and operator key/policy records
@@ -28,19 +51,6 @@ translated client appears inside it, so a token covering it would
 otherwise pass for all of them. The one-shot `verify`, `verify_authorized`
 and `verify_signature_only` helpers take no such list, so such a receiver
 must use the staged flow, starting with `parse_excluding`.
-
-`0.2` is a breaking API change from `0.1`: `verify` takes a policy record,
-returns `Outcome`, and `Verified` carries the observed unit.
-
-It also tightens which *records* parse, within the same `-01` wire format.
-Token bytes are unchanged and every pre-existing conformance vector still
-passes byte-identically, but three record shapes `0.1` accepted are now
-malformed: a policy `u=` coarser than any prefix in the same record, a `rua=`
-outside a conservative ASCII `mailto:<dot-atom>@<domain>`, and any octet
-outside printable US-ASCII anywhere in a record. Each closed a way for two
-conforming verifiers to read one record differently — the last of those was
-a measured three-way disagreement between this crate, the Go reference and
-the rspamd module over what counts as whitespace.
 
 A token longer than `MAX_TOKEN_LEN` (3072 octets) is malformed and is
 rejected before any CBOR decoding. The longest SWORN command line carries at

@@ -2,9 +2,9 @@ name: Public boundary
 
 # This repository is public and carries the open SwornMail protocol.
 #
-# The reputation feed, any customer console, and anything behind a paid tier or
-# a login are commercial and live in a private repository. That boundary has
-# been held by everyone remembering it; this is the backstop.
+# Only the protocol, its implementations and their documentation belong here.
+# Private work lives in private repositories. That boundary has been held by
+# everyone remembering it; this is the backstop.
 #
 # It runs before merge because a leak here is not revertible in any useful
 # sense: content is public the moment it is pushed, and rewriting history does
@@ -30,13 +30,13 @@ jobs:
           PRIVATE_IDENTIFIERS: ${{ secrets.PRIVATE_IDENTIFIERS }}
           FROM_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
-          # Names that exist only on the commercial side. Any occurrence in a
+          # Names that exist only in private repositories. Any occurrence in a
           # public repository is a boundary failure.
           #
-          # Deliberately NOT matched: "commercial", "feed" and "reputation" on
-          # their own. The protocol legitimately discusses reputation, and the
-          # Apache licence text contains "commercial damages"; banning the
-          # vocabulary would produce noise, not safety. No company name appears
+          # Deliberately NOT matched: ordinary words such as "feed" and
+          # "reputation". The protocol legitimately discusses reputation;
+          # banning the vocabulary would produce noise, not safety. No company
+          # name appears
           # in public material at all as of 2026-08-28 — the maintainer credit
           # is personal.
           patterns='sworn-feed|sworn_feed|SWORN_FEED_|submitter-keys'
@@ -83,8 +83,7 @@ jobs:
             # whole, not the one name that matched.
             cut -d: -f1,2 /tmp/hits
             echo
-            echo "The feed, its console, and anything behind a paid tier or login"
-            echo "belong in a private repo."
+            echo "Private work belongs in a private repo."
             exit 1
           elif [ "$rc" -ne 1 ]; then
             echo "::error::the boundary pattern did not compile, so nothing was checked"
