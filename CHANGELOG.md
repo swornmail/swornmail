@@ -18,6 +18,6 @@ passes byte-identically, but three record shapes `0.1` accepted are now
 malformed: a policy `u=` coarser than any prefix in the same record, a `rua=`
 outside a conservative ASCII `mailto:<dot-atom>@<domain>`, and any octet
 outside printable US-ASCII anywhere in a record. Each closed a way for two
-conforming verifiers to read one record differently — the last of those was
+conforming verifiers to read one record differently; the last of those was
 a measured three-way disagreement between this crate, the Go reference and
 the rspamd module over what counts as whitespace.

@@ -37,7 +37,7 @@ jobs:
           # "reputation". The protocol legitimately discusses reputation;
           # banning the vocabulary would produce noise, not safety. No company
           # name appears
-          # in public material at all as of 2026-08-28 — the maintainer credit
+          # in public material at all as of 2026-08-28; the maintainer credit
           # is personal.
           patterns='sworn-feed|sworn_feed|SWORN_FEED_|submitter-keys'
 

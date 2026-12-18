@@ -63,8 +63,8 @@ impl Role {
 ///
 /// Every field has already passed the checks the draft calls payload-intrinsic:
 /// prefix canonicality and range, validity bounds, unit bounds, and role. The
-/// checks that depend on the connection — source eligibility, the validity
-/// window, membership, and the signature — belong to
+/// checks that depend on the connection (source eligibility, the validity
+/// window, membership, and the signature) belong to
 /// [`verify`](crate::verify).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Payload {
@@ -238,10 +238,10 @@ fn decode_prefix(b: &[u8]) -> Result<Ipv6Prefix, Reason> {
 }
 
 /// Whether `s` is a usable operator domain: ASCII A-label form, at most 253
-/// octets, each label 1–63 LDH octets not starting or ending with a hyphen.
+/// octets, each label 1 to 63 LDH octets not starting or ending with a hyphen.
 ///
 /// This runs before any DNS query is built from the value, which is what keeps
-/// a token from steering a verifier at an attacker-chosen name — or, with the
+/// a token from steering a verifier at an attacker-chosen name or, with the
 /// CRLF that the vectors exercise, at an injected SMTP command.
 pub(crate) fn is_operator_domain(s: &str) -> bool {
     if s.is_empty() || s.len() > 253 || !s.is_ascii() {

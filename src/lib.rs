@@ -5,7 +5,7 @@
 //!
 //! SwornMail lets a sending operator attest, at SMTP time, that the connecting
 //! IPv6 address belongs to a declared prefix under a single accountable
-//! identity (a domain) — giving receivers a stable reputation unit instead of
+//! identity (a domain), giving receivers a stable reputation unit instead of
 //! an unusable 2^64 address space.
 //!
 //! ## Status
