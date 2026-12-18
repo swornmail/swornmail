@@ -1,7 +1,7 @@
 //! IPv6 prefix arithmetic and the draft's address constraints.
 //!
 //! Two distinct rule sets live here, and the draft keeps them separate:
-//! constraints on an *attested prefix* (canonical, 32–64, inside `2000::/3`,
+//! constraints on an *attested prefix* (canonical, 32 to 64, inside `2000::/3`,
 //! clear of Teredo and 6to4) and eligibility of a *connecting source address*
 //! (no embedded-IPv4 or transition ranges, nothing outside `2000::/3`).
 
@@ -96,7 +96,7 @@ impl Ipv6Prefix {
         mask(self.addr, shorter) == mask(other.addr, shorter)
     }
 
-    /// Whether this prefix may be attested: masked-canonical, 32–64 bits long,
+    /// Whether this prefix may be attested: masked-canonical, 32 to 64 bits long,
     /// inside `2000::/3`, and clear of the Teredo and 6to4 ranges.
     pub fn is_attestable(&self) -> bool {
         self.is_canonical()

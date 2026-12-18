@@ -14,8 +14,8 @@
 //! ```
 //!
 //! An empty `<policy_txt>` selects signature-only evaluation, matching the
-//! frozen token vectors. A non-empty one runs the complete path — local
-//! checks, policy authorization, then the signature — so the authorization
+//! frozen token vectors. A non-empty one runs the complete path (local
+//! checks, policy authorization, then the signature), so the authorization
 //! contract is compared across implementations rather than trusted on each
 //! side separately.
 //!

@@ -122,7 +122,7 @@ impl PolicyRecord {
             // Prefixes past the 64th are ignored, not validated: the draft
             // caps the work a verifier does on an oversized record.
             // Empty elements are skipped, not rejected, and do not count
-            // against the cap — matching the Go reference and the Lua module.
+            // against the cap, matching the Go reference and the Lua module.
             // A trailing comma is sloppy, not hostile, and three parsers
             // disagreeing about it is now an authorization difference rather
             // than a lint difference.
@@ -195,7 +195,7 @@ impl PolicyRecord {
 fn parse_tags(txt: &str) -> Result<Vec<(&str, &str)>, RecordError> {
     // A SwornMail record is printable ASCII by construction: domains are LDH,
     // prefixes and units are digits and punctuation, rua is a dot-atom. So the
-    // rule is the simplest one three implementations can agree on exactly —
+    // rule is the simplest one three implementations can agree on exactly:
     // reject every byte outside 0x20..=0x7E, plus HTAB.
     //
     // "Whitespace" is where parsers silently disagree: Go's unicode.IsSpace
@@ -228,7 +228,7 @@ fn parse_tags(txt: &str) -> Result<Vec<(&str, &str)>, RecordError> {
         let (name, value) = (name.trim(), value.trim());
         // The segment is already trimmed, so any whitespace left is internal.
         // Only SP and HTAB survive the octet gate above, and those are
-        // exactly what "whitespace" means here — is_ascii_whitespace
+        // exactly what "whitespace" means here; is_ascii_whitespace
         // would be wrong twice over, admitting FF and excluding VT.
         if name.is_empty() || value.bytes().any(|c| c == b' ' || c == b'\t') {
             return Err(RecordError::MalformedTag);

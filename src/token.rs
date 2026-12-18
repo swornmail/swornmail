@@ -22,7 +22,7 @@ pub const MAX_TOKEN_LEN: usize = 3072;
 /// The fallback reputation boundary: the connecting source's `/64`.
 ///
 /// Written as its own constant rather than derived from the declared unit on
-/// purpose — a claimant-declared unit MUST NOT be able to widen it, so a
+/// purpose: a claimant-declared unit MUST NOT be able to widen it, so a
 /// future change to the unit range cannot silently move this boundary.
 pub const OBSERVED_UNIT_LEN: u8 = 64;
 /// COSE algorithm identifier for polymorphic EdDSA. RFC 9864 deprecated it,
@@ -97,7 +97,7 @@ pub struct Verified {
     /// The accountable operator domain.
     pub operator: String,
     /// The aggregation the operator ASKED for: the source address masked to
-    /// the payload's unit length. It is a claim, not evidence — see
+    /// the payload's unit length. It is a claim, not evidence; see
     /// [`Verified::observed_unit`].
     pub unit: Ipv6Prefix,
     /// The reputation key: the source address masked to
@@ -107,7 +107,7 @@ pub struct Verified {
     /// reputation attaches. Receivers key on (operator, observed_unit) unless
     /// they hold independent evidence of control over the whole prefix.
     pub observed_unit: Ipv6Prefix,
-    /// The attested prefix the source was found in — the space the operator
+    /// The attested prefix the source was found in: the space the operator
     /// claims. Rolling abuse up to it needs independent control evidence.
     pub prefix: Ipv6Prefix,
     /// The `kid` header, i.e. the selector whose key record was used.
@@ -225,7 +225,7 @@ impl Unverified {
 /// prevent, for credit and for blame alike.
 // Deliberately NOT non_exhaustive: the two verdicts are total for a complete
 // verification, and forcing a wildcard arm would let a future variant be
-// silently swept into whichever branch a consumer wrote for `_` — the exact
+// silently swept into whichever branch a consumer wrote for `_`, the exact
 // mistake exhaustive matching is here to prevent.
 #[derive(Debug, Clone)]
 pub enum Outcome {
@@ -551,7 +551,7 @@ fn take_bytes(value: Option<Value>) -> Result<Vec<u8>, Reason> {
     }
 }
 
-/// Reads a `kid` as a selector: a single DNS label of 1–63 LDH octets that
+/// Reads a `kid` as a selector: a single DNS label of 1 to 63 LDH octets that
 /// neither begins nor ends with a hyphen.
 fn selector_from_kid(kid: &[u8]) -> Option<String> {
     if kid.is_empty() || kid.len() > 63 {
